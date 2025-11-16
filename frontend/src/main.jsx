@@ -4,9 +4,27 @@ import './index.css'
 import App from './App.jsx'
 import { Toaster } from "react-hot-toast";
 import axios from 'axios';
+import { getToken } from './utils/fakeAuth';
+// Initialize frontend mock for standalone mode
+import './mocks/axiosMock';
 
-// ensure axios sends cookies for protected endpoints
-axios.defaults.withCredentials = true;
+// Demo mode: Do not rely on cookie-based auth when running frontend-only.
+// Instead attach an Authorization header from the demo token when present.
+axios.defaults.withCredentials = false;
+
+// Attach Authorization header if demo token exists
+axios.interceptors.request.use((config) => {
+  try {
+    const t = getToken();
+    if (t) {
+      config.headers = config.headers || {};
+      config.headers.Authorization = `Bearer ${t}`;
+    }
+  } catch (e) {
+    // ignore
+  }
+  return config;
+});
 // Determine API base URL:
 // 1. If VITE_API_BASE is set and non-empty, use it (production builds on Vercel/Render can set this).
 // 2. Otherwise, if running in the browser use the current origin (same-origin deploy where backend serves the frontend).
@@ -17,26 +35,8 @@ const API_BASE = envApiBase && envApiBase !== ''
   : (typeof window !== 'undefined' ? window.location.origin : 'http://localhost:5000');
 axios.defaults.baseURL = API_BASE;
 
-// Automatic refresh flow: on 401 try to refresh the access token using the refresh cookie
-axios.interceptors.response.use(
-  (response) => response,
-  async (error) => {
-    const originalRequest = error.config;
-    if (error?.response?.status === 401 && !originalRequest?._retry) {
-      originalRequest._retry = true;
-      try {
-        await axios.post(`${API_BASE}/api/auth/refresh`);
-        return axios(originalRequest);
-      } catch (refreshErr) {
-        console.log('token refresh failed', refreshErr);
-        // redirect to login so user can re-authenticate
-        window.location.href = '/login';
-        return Promise.reject(refreshErr);
-      }
-    }
-    return Promise.reject(error);
-  }
-);
+// Keep responses as-is. In demo mode we don't perform cookie refreshes.
+axios.interceptors.response.use((response) => response, (error) => Promise.reject(error));
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <App />

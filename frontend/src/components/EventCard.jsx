@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
+import fakeAuth from '../utils/fakeAuth';
 import { getImageForEvent } from '../utils/eventImages';
 
 const EventCard = ({ event }) => {
@@ -19,7 +20,8 @@ const EventCard = ({ event }) => {
           setIsAuth(true);
         }
       } catch (e) {
-        if (mounted) setIsAuth(false);
+        const u = fakeAuth.getUser();
+        if (u && u.email) setIsAuth(true); else if (mounted) setIsAuth(false);
       }
 
       try {

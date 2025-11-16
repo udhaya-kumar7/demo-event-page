@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import axios from 'axios';
+import fakeAuth from '../utils/fakeAuth';
 import { toast } from 'react-hot-toast';
 
 // Use relative API paths so production builds hit same origin or axios.defaults.baseURL
@@ -40,8 +41,9 @@ const CalendarDetail = () => {
           meId = me.data?._id || me.data?.id || null;
           setCurrentUserId(meId);
         } catch (e) {
-          meId = null;
-          setCurrentUserId(null);
+          const u = fakeAuth.getUser();
+          meId = u ? (u.id || u._id || null) : null;
+          setCurrentUserId(meId);
         }
 
         if (meId) {

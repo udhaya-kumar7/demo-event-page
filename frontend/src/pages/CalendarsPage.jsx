@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from 'axios';
+import fakeAuth from '../utils/fakeAuth';
 import { toast } from 'react-hot-toast';
 import CalendarSection from "../components/CalendarSection";
 
@@ -26,7 +27,10 @@ const CalendarsPage = () => {
         try {
           const me = await axios.get('/api/auth/me', { withCredentials: true });
           meId = me.data?._id || me.data?.id || null;
-        } catch (ignore) {}
+        } catch (ignore) {
+          const u = fakeAuth.getUser();
+          if (u) meId = u.id || u._id || null;
+        }
 
         const p1 = axios.get('/api/calendars', { withCredentials: true });
         const p2 = axios.get('/api/calendars/user/list', { withCredentials: true }).catch((err) => {

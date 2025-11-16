@@ -10,12 +10,25 @@ const ProtectedRoute = ({ children }) => {
     let mounted = true;
     (async () => {
       try {
-  const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000';
-  const resp = await fetch(`${API_BASE}/api/auth/me`, { credentials: 'include' });
-        if (!mounted) return;
-        if (resp.ok) {
-          const data = await resp.json();
-          if (data?.user?.email) localStorage.setItem('authUser', data.user.email);
+        const API_BASE = import.meta.env.VITE_API_BASE || 'http://localhost:5000';
+        try {
+          const resp = await fetch(`${API_BASE}/api/auth/me`, { credentials: 'include' });
+          if (!mounted) return;
+          if (resp.ok) {
+            const data = await resp.json();
+            if (data?.user?.email) localStorage.setItem('authUser', data.user.email);
+            setAuthed(true);
+            return;
+          }
+        } catch (e) {
+          // ignore and fallback to demo auth
+        }
+
+        // Fallback to demo auth when backend isn't reachable or returned non-ok
+        const { default: fakeAuth } = await import('../utils/fakeAuth');
+        const u = fakeAuth.getUser();
+        if (u && u.email) {
+          localStorage.setItem('authUser', u.email);
           setAuthed(true);
         } else {
           localStorage.removeItem('authUser');

@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { useLocation } from 'react-router-dom';
 import Hero from "../components/Hero";
+import fakeAuth from '../utils/fakeAuth';
 import EventCard from "../components/EventCard";
 import SelectDropdown from '../components/SelectDropdown';
 
@@ -41,10 +42,17 @@ const Discover = () => {
             meId = u._id || u.id || null;
             setCurrentUserId(meId);
           }
-        } catch (ignore) {}
+        } catch (ignore) {
+          // fallback to demo auth
+          const u = fakeAuth.getUser();
+          if (u) {
+            meId = u.id || u._id || null;
+            setCurrentUserId(meId);
+          }
+        }
 
-        const res = await fetch('/api/events');
-        const data = await res.json();
+        const res = await axios.get('/api/events');
+        const data = res.data;
         // if we have a current user, hide their events from "All results"
         if (meId) {
           const filtered = (data || []).filter(ev => {

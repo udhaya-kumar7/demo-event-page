@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import axios from 'axios';
+import * as fakeAuth from '../utils/fakeAuth';
 
 const Login = () => {
   const [mode, setMode] = useState("signin"); // 'signin' or 'signup'
@@ -13,18 +14,18 @@ const Login = () => {
     (async () => {
       try {
         if (!email || !password) return setError("Please provide email and password");
-  const resp = await axios.post('/api/auth/signup', { email, password }, { withCredentials: true });
-        if (resp.data && resp.data.user) {
+        const resp = await fakeAuth.signup(email, password);
+        if (resp && resp.user) {
           if (!localStorage.getItem("clientId")) {
             const id = `client_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
             localStorage.setItem("clientId", id);
           }
           navigate("/");
         } else {
-          setError(resp.data?.message || 'Signup failed');
+          setError('Signup failed');
         }
       } catch (err) {
-        setError(err.response?.data?.message || 'Signup failed');
+        setError(err.message || 'Signup failed');
       }
     })();
   };
@@ -33,18 +34,18 @@ const Login = () => {
     (async () => {
       try {
         if (!email || !password) return setError("Please provide email and password");
-  const resp = await axios.post('/api/auth/login', { email, password }, { withCredentials: true });
-        if (resp.data && resp.data.user) {
+        const resp = await fakeAuth.login(email, password);
+        if (resp && resp.user) {
           if (!localStorage.getItem("clientId")) {
             const id = `client_${Date.now()}_${Math.floor(Math.random() * 10000)}`;
             localStorage.setItem("clientId", id);
           }
           navigate("/");
         } else {
-          setError(resp.data?.message || 'Login failed');
+          setError('Login failed');
         }
       } catch (err) {
-        setError(err.response?.data?.message || 'Login failed');
+        setError(err.message || 'Login failed');
       }
     })();
   };
@@ -56,18 +57,7 @@ const Login = () => {
   };
 
   const handleForgot = async () => {
-    const emailToUse = prompt('Enter your account email for password reset:');
-    if (!emailToUse) return;
-    try {
-  const resp = await axios.post('/api/auth/request-reset', { email: emailToUse }, { withCredentials: true });
-      if (resp.data?.resetLink) {
-        alert('Reset link (dev): ' + resp.data.resetLink);
-      } else {
-        alert('If an account exists, a reset link was sent.');
-      }
-    } catch (err) {
-      alert('Error requesting reset');
-    }
+    alert('Password reset is not available in demo mode.');
   };
 
   return (
